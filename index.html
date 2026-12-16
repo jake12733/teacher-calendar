@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>강사 배정 달력</title>
+<title>유니팝아트센터</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='22' cy='24' r='16' fill='%23ff6b6b'/%3E%3Ccircle cx='42' cy='24' r='16' fill='%23fcc419' fill-opacity='.9'/%3E%3Ccircle cx='32' cy='42' r='16' fill='%234f46e5' fill-opacity='.85'/%3E%3C/svg%3E">
 <style>
   :root{
     --bg:#f4f6fb; --card:#fff; --ink:#1d2433; --sub:#6b7487; --line:#e3e7ef;
@@ -12,7 +13,12 @@
   *{box-sizing:border-box}
   body{margin:0;font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;background:var(--bg);color:var(--ink)}
   header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 24px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10;flex-wrap:wrap}
-  header h1{font-size:20px;margin:0}
+  header h1{margin:0}
+  .logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+  .logo svg{width:40px;height:40px;flex:none}
+  .logo .lt{display:flex;flex-direction:column;line-height:1.15}
+  .logo .lt b{font-size:21px;font-weight:900;letter-spacing:-.5px;background:linear-gradient(90deg,#ff6b6b,#f59f00 45%,#4f46e5);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .logo .lt small{font-size:12px;color:var(--sub);font-weight:600;letter-spacing:.5px}
   .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   button{font-family:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:8px 12px;font-size:14px}
   button:hover{border-color:var(--pri);color:var(--pri)}
@@ -111,7 +117,14 @@
 </head>
 <body>
 <header>
-  <h1>강사 배정 달력</h1>
+  <h1><a class="logo" href="./" aria-label="유니팝아트센터">
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="22" cy="24" r="16" fill="#ff6b6b"/>
+      <circle cx="42" cy="24" r="16" fill="#fcc419" fill-opacity=".9"/>
+      <circle cx="32" cy="42" r="16" fill="#4f46e5" fill-opacity=".85"/>
+    </svg>
+    <span class="lt"><b>유니팝아트센터</b><small>강사 배정 달력</small></span>
+  </a></h1>
   <div class="tools">
     <span class="kstate off" id="kState">카톡: 복사 방식</span>
     <button id="btnSettings">카톡 설정</button>

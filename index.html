@@ -43,6 +43,10 @@
   .reg input{min-width:150px}
 
   /* 달력 */
+  /* 달력 반투명 배경 */
+  #calSec{position:relative;overflow:hidden;isolation:isolate}
+  #calSec::before{content:"";position:absolute;inset:0;background:url("calendar-bg.jpg") center/cover no-repeat;opacity:.28;z-index:-1;pointer-events:none}
+  #calSec::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.25));z-index:-1;pointer-events:none}
   .cal-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
   .cal-head .ym{font-size:22px;font-weight:800;min-width:150px;text-align:center}
   .cal-head .stat{margin-left:auto;font-size:13px;color:var(--sub)}
@@ -50,10 +54,10 @@
   .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
   .dow{font-size:13px;font-weight:700;text-align:center;color:var(--sub);padding:4px 0}
   .dow.sun{color:#e03131}.dow.sat{color:#1c7ed6}
-  .day{background:#f9fafc;border:1px solid var(--line);border-radius:10px;min-height:118px;padding:6px;display:flex;flex-direction:column;gap:4px;cursor:pointer;transition:.12s}
+  .day{background:rgba(255,255,255,.62);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);border:1px solid rgba(227,231,239,.9);border-radius:10px;min-height:118px;padding:6px;display:flex;flex-direction:column;gap:4px;cursor:pointer;transition:.12s}
   .day:hover{border-color:#b9b4ff}
   .day.other{opacity:.45}
-  .day.today{border:2px solid var(--pri);background:#fff}
+  .day.today{border:2px solid var(--pri);background:rgba(255,255,255,.9)}
   .day.over{background:var(--pri2);border-color:var(--pri)}
   .day.selectable{border-style:dashed;border-color:#b9b4ff}
   .day .num{font-size:13px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
@@ -113,6 +117,7 @@
   @media print{
     header .tools,#regSec,#boxSec,.cal-head button,.hint,.day .num .add{display:none!important}
     body{background:#fff} section{border:none;padding:0}
+    #calSec::before,#calSec::after{display:none}
     .day{min-height:100px;break-inside:avoid}
   }
 </style>

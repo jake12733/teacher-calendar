@@ -223,7 +223,7 @@
     키 발급: <code>developers.kakao.com</code> → 내 애플리케이션 → 앱 만들기 → 앱 키의 <b>JavaScript 키</b> 복사 → 플랫폼 &gt; Web에 이 프로그램을 올린 주소(도메인) 등록.<br>
     <b>키가 없으면</b> 메시지가 클립보드에 복사돼요. 카톡 강사 채팅방에 붙여넣기만 하면 돼요.
   </div>
-  <label>카카오 JavaScript 키 <input id="sKey" placeholder="비워두면 복사 방식으로 동작"></label>
+  <label>카카오 JavaScript 키 <input id="sKey" placeholder="비워두면 기본 키(유니팝아트센터 강사배정 앱) 사용"></label>
   <label>메시지 기본 문구 <textarea id="sTpl"></textarea></label>
   <div class="hint">넣을 수 있는 값: {이름} {직함} {날짜} {시간} {과목} {수업}</div>
   <div class="row">
@@ -236,6 +236,7 @@
 
 <script>
 const KEY = 'teacherCalendar_v2';
+const DEFAULT_KAKAO_KEY = 'ac873fe17c2e3d908b10c40ebf9cbafc'; // 카카오 JavaScript 키 (등록 도메인: https://jake12733.github.io)
 const COLORS = ['#e8590c','#d6336c','#4f46e5','#0ca678','#1c7ed6','#f59f00','#7048e8','#495057'];
 const DOW = ['일','월','화','수','목','금','토'];
 const MIN_BOXES = 5;
@@ -271,7 +272,7 @@ let selected = null; // 터치용 강사 id
 let kakaoReady = false;
 function initKakao(){
   kakaoReady = false; updateKState();
-  const key = (S.settings.kakaoKey||'').trim(); if(!key) return;
+  const key = (S.settings.kakaoKey||DEFAULT_KAKAO_KEY||'').trim(); if(!key) return;
   const go = ()=>{ try{ if(!Kakao.isInitialized()) Kakao.init(key); kakaoReady = Kakao.isInitialized(); }catch(e){ kakaoReady=false; } updateKState(); };
   if (window.Kakao) return go();
   const sc = document.createElement('script');
@@ -282,7 +283,7 @@ function initKakao(){
 function updateKState(){
   const k=$('#kState');
   if (kakaoReady){ k.className='kstate on'; k.textContent='카톡 연결됨'; }
-  else { k.className='kstate off'; k.textContent = S.settings.kakaoKey ? '카톡 키 확인 필요' : '카톡: 복사 방식'; }
+  else { k.className='kstate off'; k.textContent = (S.settings.kakaoKey||DEFAULT_KAKAO_KEY) ? '카톡 연결 중…' : '카톡: 복사 방식'; }
 }
 async function sendKakao(text){
   if (kakaoReady){

@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>강사 배정 달력</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#fff; --ink:#1d2433; --sub:#6b7487; --line:#e3e7ef;
+    --pri:#4f46e5; --pri2:#eef0ff; --danger:#e5484d; --ok:#12a150; --warn:#f08c00; --kakao:#FEE500;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;background:var(--bg);color:var(--ink)}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 24px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10;flex-wrap:wrap}
+  header h1{font-size:20px;margin:0}
+  .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  button{font-family:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:8px 12px;font-size:14px}
+  button:hover{border-color:var(--pri);color:var(--pri)}
+  button.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+  button.pri:hover{opacity:.9;color:#fff}
+  button.kakao{background:var(--kakao);border-color:var(--kakao);color:#191919;font-weight:700}
+  button.kakao:hover{filter:brightness(.96);color:#191919}
+  button.danger{color:var(--danger)}
+  main{max-width:1400px;margin:0 auto;padding:20px 24px 60px;display:flex;flex-direction:column;gap:20px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+  section h2{font-size:16px;margin:0 0 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .badge{font-size:12px;background:var(--pri2);color:var(--pri);padding:2px 8px;border-radius:99px;font-weight:600}
+  .hint{font-size:13px;color:var(--sub);margin:0 0 10px}
+  input,select,textarea{font-family:inherit;font-size:15px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--pri2);border-color:var(--pri)}
+
+  /* 강사 등록 */
+  .reg{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+  .reg label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--sub)}
+  .reg input{min-width:150px}
+
+  /* 달력 */
+  .cal-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .cal-head .ym{font-size:22px;font-weight:800;min-width:150px;text-align:center}
+  .cal-head .stat{margin-left:auto;font-size:13px;color:var(--sub)}
+  .cal-head .stat b{color:var(--ink)}
+  .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+  .dow{font-size:13px;font-weight:700;text-align:center;color:var(--sub);padding:4px 0}
+  .dow.sun{color:#e03131}.dow.sat{color:#1c7ed6}
+  .day{background:#f9fafc;border:1px solid var(--line);border-radius:10px;min-height:118px;padding:6px;display:flex;flex-direction:column;gap:4px;cursor:pointer;transition:.12s}
+  .day:hover{border-color:#b9b4ff}
+  .day.other{opacity:.45}
+  .day.today{border:2px solid var(--pri);background:#fff}
+  .day.over{background:var(--pri2);border-color:var(--pri)}
+  .day.selectable{border-style:dashed;border-color:#b9b4ff}
+  .day .num{font-size:13px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+  .day .num .add{font-size:16px;color:#b3bac8;line-height:1}
+  .day:hover .num .add{color:var(--pri)}
+  .day.sun .num span:first-child{color:#e03131}.day.sat .num span:first-child{color:#1c7ed6}
+  .ent{font-size:12px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--c,#4f46e5);border-radius:6px;padding:3px 5px;display:flex;align-items:center;gap:4px;line-height:1.3;cursor:pointer}
+  .ent:hover{border-color:var(--pri)}
+  .ent .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ent .s{font-size:10px;font-weight:700;padding:1px 4px;border-radius:4px;white-space:nowrap}
+  .ent .s.y{background:#e6f7ec;color:var(--ok)}
+  .ent .s.n{background:#fff4e6;color:var(--warn)}
+
+  /* 하단 5칸 */
+  .boxes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+  .box{border:1px solid var(--line);border-top:7px solid var(--c);border-radius:14px;padding:16px 14px;height:190px;display:flex;flex-direction:column;gap:6px;background:#fff;cursor:grab;user-select:none;transition:.12s}
+  .box:hover{box-shadow:0 4px 14px rgba(0,0,0,.06)}
+  .box.sel{outline:3px solid var(--pri)}
+  .box .subj{font-weight:800;font-size:22px}
+  .box .who{font-size:16px;font-weight:600}
+  .box .detail{align-self:flex-start;font-size:13px;background:#f3f4f8;color:var(--ink);padding:3px 9px;border-radius:99px}
+  .box .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--sub)}
+  .box .foot button{padding:3px 9px;font-size:12px}
+  .box.empty{border:2px dashed var(--line);border-top:2px dashed var(--line);align-items:center;justify-content:center;color:var(--sub);cursor:pointer;font-size:15px}
+  .box.empty:hover{border-color:var(--pri);color:var(--pri)}
+
+  /* 다이얼로그 */
+  dialog{border:none;border-radius:14px;padding:20px;width:min(460px,94vw);box-shadow:0 20px 50px rgba(0,0,0,.2)}
+  dialog::backdrop{background:rgba(20,24,40,.35)}
+  dialog h3{margin:0 0 14px}
+  dialog label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--sub);margin-bottom:10px}
+  dialog .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}
+  dialog textarea{min-height:110px;resize:vertical;line-height:1.5}
+  .preview-line{font-size:15px;font-weight:700;background:#f7f8fb;border-radius:8px;padding:8px 10px;margin-bottom:10px}
+  .sentinfo{font-size:12px;color:var(--ok);margin-bottom:8px}
+  .colors{display:flex;gap:6px;flex-wrap:wrap}
+  .colors span{width:24px;height:24px;border-radius:50%;cursor:pointer;border:3px solid transparent}
+  .colors span.on{border-color:#1d2433}
+  .guide{font-size:12px;color:var(--sub);background:#f7f8fb;border-radius:8px;padding:10px;line-height:1.6;margin-bottom:10px}
+  .guide code{background:#fff;border:1px solid var(--line);border-radius:4px;padding:0 4px}
+  .kstate{font-size:12px;padding:3px 9px;border-radius:99px}
+  .kstate.on{background:#e6f7ec;color:var(--ok)}.kstate.off{background:#fff4e6;color:var(--warn)}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1d2433;color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:999;max-width:90vw;text-align:center}
+  .toast.show{opacity:1}
+
+  @media (max-width:900px){ .boxes{grid-template-columns:repeat(3,minmax(0,1fr))} }
+  @media (max-width:760px){
+    main{padding:12px}
+    .day{min-height:84px;padding:4px}
+    .ent{font-size:10px;padding:2px 3px}
+    .ent .s{display:none}
+    .boxes{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .box{height:160px}
+  }
+  @media print{
+    header .tools,#regSec,#boxSec,.cal-head button,.hint,.day .num .add{display:none!important}
+    body{background:#fff} section{border:none;padding:0}
+    .day{min-height:100px;break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>강사 배정 달력</h1>
+  <div class="tools">
+    <span class="kstate off" id="kState">카톡: 복사 방식</span>
+    <button id="btnSettings">카톡 설정</button>
+    <button id="btnExport">백업 저장</button>
+    <button id="btnImport">백업 불러오기</button>
+    <button class="pri" onclick="window.print()">인쇄</button>
+    <input type="file" id="fileIn" accept=".json" hidden>
+  </div>
+</header>
+
+<main>
+  <!-- 1. 강사 등록 -->
+  <section id="regSec">
+    <h2>강사 등록 <span class="badge">이름 · 나이 · 과목</span></h2>
+    <form class="reg" id="regForm">
+      <label>이름 <input id="fName" required placeholder="이름"></label>
+      <label>나이 <input id="fAge" type="number" min="1" max="120" required placeholder="나이"></label>
+      <label>과목 <input id="fSubject" required placeholder="예: 음악" list="subjectList"></label>
+      <button class="pri" type="submit">등록</button>
+    </form>
+    <datalist id="subjectList"><option value="미술"><option value="음악"></datalist>
+  </section>
+
+  <!-- 2. 달력 -->
+  <section id="calSec">
+    <div class="cal-head">
+      <button id="prevM">◀</button>
+      <div class="ym" id="ym"></div>
+      <button id="nextM">▶</button>
+      <button id="todayBtn">오늘</button>
+      <div class="stat" id="stat"></div>
+    </div>
+    <p class="hint">날짜를 누르거나 아래 강사 칸을 날짜로 끌어다 놓으면 배정이 들어가요. 저장하면 그 강사에게 보낼 카톡 메시지가 만들어져요. (터치 화면: 강사 칸을 누른 다음 날짜를 누르기)</p>
+    <div class="cal" id="cal"></div>
+  </section>
+
+  <!-- 3. 하단 강사 5칸 -->
+  <section id="boxSec">
+    <h2>강사 <span class="badge" id="tCount">0명</span></h2>
+    <div class="boxes" id="boxes"></div>
+  </section>
+</main>
+
+<!-- 배정 입력 -->
+<dialog id="eDlg">
+  <h3 id="eTitle">배정 추가</h3>
+  <div class="preview-line" id="ePreview">-</div>
+  <div class="sentinfo" id="eSent" hidden></div>
+  <div class="grid2">
+    <label>날짜 <input type="date" id="eDate"></label>
+    <label>시간(선택) <input id="eTime" placeholder="예: 1교시, 10:00"></label>
+  </div>
+  <div class="grid2">
+    <label>강사 <select id="eTeacher"></select></label>
+    <label>과목 <input id="eSubject" list="subjectList" placeholder="예: 음악"></label>
+  </div>
+  <label>수업 <input id="eClass" list="classList" placeholder="예: 바이올린2"></label>
+  <datalist id="classList"></datalist>
+  <label>카톡 메시지 <textarea id="eMsg"></textarea></label>
+  <div class="row">
+    <button class="danger" id="eDel" style="margin-right:auto">삭제</button>
+    <button id="eCancel">취소</button>
+    <button id="eSave">저장만</button>
+    <button class="kakao" id="eSend">저장 + 카톡 보내기</button>
+  </div>
+</dialog>
+
+<!-- 강사 칸 편집 -->
+<dialog id="tDlg">
+  <h3>강사 정보</h3>
+  <div class="grid2">
+    <label>이름 <input id="tName"></label>
+    <label>직함 <input id="tRole" placeholder="예: 강사, 원장"></label>
+  </div>
+  <div class="grid2">
+    <label>나이 <input id="tAge" type="number"></label>
+    <label>과목 <input id="tSubject" list="subjectList"></label>
+  </div>
+  <label>세부(악기 등, 선택) <input id="tDetail" placeholder="예: 바이올린"></label>
+  <label>색상 <div class="colors" id="tColors"></div></label>
+  <div class="row">
+    <button class="danger" id="tDel" style="margin-right:auto">삭제</button>
+    <button id="tCancel">취소</button>
+    <button class="pri" id="tOk">저장</button>
+  </div>
+</dialog>
+
+<!-- 카톡 설정 -->
+<dialog id="sDlg">
+  <h3>카톡 보내기 설정</h3>
+  <div class="guide">
+    <b>카카오 JavaScript 키를 넣으면</b> "카톡 보내기"를 눌렀을 때 카카오톡 친구 선택 창이 떠요. 거기서 해당 강사를 고르면 메시지가 바로 가요.<br>
+    키 발급: <code>developers.kakao.com</code> → 내 애플리케이션 → 앱 만들기 → 앱 키의 <b>JavaScript 키</b> 복사 → 플랫폼 &gt; Web에 이 프로그램을 올린 주소(도메인) 등록.<br>
+    <b>키가 없으면</b> 메시지가 클립보드에 복사돼요. 카톡 강사 채팅방에 붙여넣기만 하면 돼요.
+  </div>
+  <label>카카오 JavaScript 키 <input id="sKey" placeholder="비워두면 복사 방식으로 동작"></label>
+  <label>메시지 기본 문구 <textarea id="sTpl"></textarea></label>
+  <div class="hint">넣을 수 있는 값: {이름} {직함} {날짜} {시간} {과목} {수업}</div>
+  <div class="row">
+    <button id="sCancel">취소</button>
+    <button class="pri" id="sOk">저장</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = 'teacherCalendar_v2';
+const COLORS = ['#e8590c','#d6336c','#4f46e5','#0ca678','#1c7ed6','#f59f00','#7048e8','#495057'];
+const DOW = ['일','월','화','수','목','금','토'];
+const MIN_BOXES = 5;
+const DEFAULT_TPL = '{이름} {직함}님, 안녕하세요.\n{날짜} {시간} {과목} {수업} 수업 배정 안내드립니다.\n확인 부탁드립니다.';
+const uid = () => Math.random().toString(36).slice(2,10);
+const $ = s => document.querySelector(s);
+function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2600); }
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+function parseYmd(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
+function krDate(s){ const d=parseYmd(s); return `${d.getMonth()+1}월 ${d.getDate()}일(${DOW[d.getDay()]})`; }
+
+/* 기본 강사 4명 (나이는 '강사 칸 > 편집'에서 입력) */
+let S = load() || {
+  teachers:[
+    {id:uid(), name:'이찬미', role:'강사', age:'', subject:'미술', detail:'', color:COLORS[0]},
+    {id:uid(), name:'정정애', role:'원장', age:'', subject:'미술', detail:'', color:COLORS[1]},
+    {id:uid(), name:'최명아', role:'강사', age:'', subject:'음악', detail:'바이올린', color:COLORS[2]},
+    {id:uid(), name:'조영은', role:'강사', age:'', subject:'음악', detail:'기타악기', color:COLORS[3]},
+  ],
+  entries:[],
+  settings:{kakaoKey:'', tpl:DEFAULT_TPL}
+};
+function load(){ try{return JSON.parse(localStorage.getItem(KEY));}catch(e){return null;} }
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+const tch = id => S.teachers.find(t=>t.id===id);
+
+let view = new Date(); view.setDate(1);
+let selected = null; // 터치용 강사 id
+
+/* ---------- 카카오 ---------- */
+let kakaoReady = false;
+function initKakao(){
+  kakaoReady = false; updateKState();
+  const key = (S.settings.kakaoKey||'').trim(); if(!key) return;
+  const go = ()=>{ try{ if(!Kakao.isInitialized()) Kakao.init(key); kakaoReady = Kakao.isInitialized(); }catch(e){ kakaoReady=false; } updateKState(); };
+  if (window.Kakao) return go();
+  const sc = document.createElement('script');
+  sc.src = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js';
+  sc.onload = go; sc.onerror = ()=>{ toast('카카오 SDK를 불러오지 못했어요. 인터넷 연결을 확인하세요.'); updateKState(); };
+  document.head.appendChild(sc);
+}
+function updateKState(){
+  const k=$('#kState');
+  if (kakaoReady){ k.className='kstate on'; k.textContent='카톡 연결됨'; }
+  else { k.className='kstate off'; k.textContent = S.settings.kakaoKey ? '카톡 키 확인 필요' : '카톡: 복사 방식'; }
+}
+async function sendKakao(text){
+  if (kakaoReady){
+    try{
+      Kakao.Share.sendDefault({ objectType:'text', text:text.slice(0,200), link:{ webUrl:location.href, mobileWebUrl:location.href } });
+      if (text.length>200){ await copyText(text); toast('카톡 텍스트는 200자까지라 전체 문구도 복사해뒀어요'); }
+      return true;
+    }catch(e){ console.error(e); toast('카톡 공유 실패: 복사 방식으로 전환해요'); }
+  }
+  const ok = await copyText(text);
+  toast(ok ? '메시지를 복사했어요. 카톡 강사 채팅방에 붙여넣기 하세요' : '복사 실패: 메시지 칸에서 직접 복사하세요');
+  return ok;
+}
+async function copyText(t){
+  try{ await navigator.clipboard.writeText(t); return true; }
+  catch{ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); let ok=false; try{ok=document.execCommand('copy');}catch{} ta.remove(); return ok; }
+}
+
+/* ---------- 렌더 ---------- */
+function render(){
+  const subs=[...new Set(['미술','음악',...S.teachers.map(t=>t.subject)].filter(Boolean))];
+  $('#subjectList').innerHTML = subs.map(s=>`<option value="${esc(s)}">`).join('');
+  const classes=[...new Set([...S.teachers.map(t=>t.detail),...S.entries.map(e=>e.className)].filter(Boolean))];
+  $('#classList').innerHTML = classes.map(c=>`<option value="${esc(c)}">`).join('');
+  renderCal(); renderBoxes(); save();
+}
+const who = t => t ? `${t.name}${t.role?' '+t.role:''}` : '(삭제된 강사)';
+function entryLine(e){ const t=tch(e.teacherId); return [t?t.name:'(삭제된 강사)', e.subject, e.className].filter(Boolean).join(', '); }
+
+function renderCal(){
+  const y=view.getFullYear(), m=view.getMonth();
+  $('#ym').textContent = `${y}년 ${m+1}월`;
+  const first=new Date(y,m,1), start=new Date(y,m,1-first.getDay()), last=new Date(y,m+1,0);
+  const weeks=Math.ceil((first.getDay()+last.getDate())/7), today=ymd(new Date());
+  let h = DOW.map((d,i)=>`<div class="dow ${i==0?'sun':i==6?'sat':''}">${d}</div>`).join('');
+  for (let i=0;i<weeks*7;i++){
+    const d=new Date(start); d.setDate(start.getDate()+i);
+    const k=ymd(d), list=S.entries.filter(e=>e.date===k).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+    h += `<div class="day ${d.getMonth()!==m?'other':''} ${k===today?'today':''} ${d.getDay()==0?'sun':d.getDay()==6?'sat':''} ${selected?'selectable':''}" data-date="${k}">
+      <div class="num"><span>${d.getDate()}</span><span class="add">＋</span></div>
+      ${list.map(e=>`<div class="ent" data-eid="${e.id}" style="--c:${tch(e.teacherId)?.color||'#868e96'}" title="${esc(entryLine(e))}${e.time?' / '+esc(e.time):''}">
+        <span class="t">${e.time?esc(e.time)+' ':''}${esc(entryLine(e))}</span><span class="s ${e.sent?'y':'n'}">${e.sent?'발송':'미발송'}</span></div>`).join('')}
+    </div>`;
+  }
+  $('#cal').innerHTML = h;
+  const mon=S.entries.filter(e=>{const d=parseYmd(e.date);return d.getFullYear()===y&&d.getMonth()===m;});
+  $('#stat').innerHTML = `이번 달 배정 <b>${mon.length}</b>건 · 발송 <b>${mon.filter(e=>e.sent).length}</b> · 미발송 <b style="color:var(--warn)">${mon.filter(e=>!e.sent).length}</b>`;
+}
+
+function renderBoxes(){
+  $('#tCount').textContent = S.teachers.length+'명';
+  let h = S.teachers.map(t=>{
+    const cnt=S.entries.filter(e=>e.teacherId===t.id).length;
+    return `<div class="box ${selected===t.id?'sel':''}" draggable="true" data-tid="${t.id}" style="--c:${t.color}">
+      <div class="subj">${esc(t.subject||'-')}</div>
+      <div class="who">${esc(who(t))}</div>
+      ${t.detail?`<span class="detail">${esc(t.detail)}</span>`:''}
+      <div class="foot"><span>${t.age?esc(t.age)+'세 · ':'<span style="color:var(--warn)">나이 미입력</span> · '}배정 ${cnt}건</span><button data-tedit="${t.id}">편집</button></div>
+    </div>`;
+  }).join('');
+  const empties = Math.max(1, MIN_BOXES - S.teachers.length);
+  for (let i=0;i<empties;i++) h += `<div class="box empty" data-empty>＋ 강사 등록</div>`;
+  $('#boxes').innerHTML = h;
+}
+
+/* ---------- 배정 다이얼로그 ---------- */
+let editE=null, msgTouched=false;
+function fillMsg(){
+  if (msgTouched) return;
+  const t=tch($('#eTeacher').value), date=$('#eDate').value;
+  $('#eMsg').value = (S.settings.tpl||DEFAULT_TPL)
+    .replaceAll('{이름}', t?t.name:'').replaceAll('{직함}', t?.role||'선생')
+    .replaceAll('{날짜}', date?krDate(date):'').replaceAll('{시간}', $('#eTime').value.trim())
+    .replaceAll('{과목}', $('#eSubject').value.trim()).replaceAll('{수업}', $('#eClass').value.trim())
+    .replace(/[ \t]{2,}/g,' ').replace(/ \n/g,'\n').replace(/\n /g,'\n');
+}
+function updPreview(){
+  const t=tch($('#eTeacher').value);
+  $('#ePreview').textContent = [t?t.name:'강사 선택', $('#eSubject').value.trim(), $('#eClass').value.trim()].filter(Boolean).join(', ')
+    + ($('#eDate').value ? '  →  '+krDate($('#eDate').value) : '');
+  fillMsg();
+}
+function openEntry({date, teacherId, id}={}){
+  if (!S.teachers.length){ toast('먼저 강사를 등록하세요'); $('#fName').focus(); return; }
+  editE=id||null; msgTouched=false;
+  const e = id ? S.entries.find(x=>x.id===id) : null;
+  $('#eTitle').textContent = e ? '배정 수정' : '배정 추가';
+  $('#eTeacher').innerHTML = S.teachers.map(t=>`<option value="${t.id}">${esc(who(t))} (${esc(t.subject)}${t.detail?'-'+esc(t.detail):''})</option>`).join('');
+  $('#eDate').value = e ? e.date : (date||ymd(new Date()));
+  const tid = e ? e.teacherId : (teacherId||S.teachers[0].id);
+  $('#eTeacher').value = tch(tid) ? tid : S.teachers[0].id;
+  const t = tch($('#eTeacher').value);
+  $('#eSubject').value = e ? e.subject : (t?.subject||'');
+  $('#eClass').value = e ? e.className : (t?.detail||'');
+  $('#eTime').value = e ? (e.time||'') : '';
+  if (e && e.msg){ $('#eMsg').value=e.msg; msgTouched=true; }
+  $('#eSent').hidden = !(e && e.sent);
+  if (e && e.sent) $('#eSent').textContent = '✔ 카톡 발송 처리됨 ('+new Date(e.sentAt).toLocaleString('ko-KR')+')';
+  $('#eDel').style.display = e ? '' : 'none';
+  $('#eSend').textContent = e && e.sent ? '저장 + 카톡 다시 보내기' : '저장 + 카톡 보내기';
+  updPreview(); $('#eDlg').showModal();
+  if (!e) $('#eClass').focus();
+}
+$('#eTeacher').addEventListener('change', ()=>{ const t=tch($('#eTeacher').value); if(t){ $('#eSubject').value=t.subject; $('#eClass').value=t.detail||''; } updPreview(); });
+['#eDate','#eTime','#eSubject','#eClass'].forEach(s=>$(s).addEventListener('input', updPreview));
+$('#eMsg').addEventListener('input', ()=>{ msgTouched=true; });
+
+function saveEntry(){
+  const data={ date:$('#eDate').value, teacherId:$('#eTeacher').value, subject:$('#eSubject').value.trim(),
+               className:$('#eClass').value.trim(), time:$('#eTime').value.trim(), msg:$('#eMsg').value };
+  if (!data.date){ toast('날짜를 선택하세요'); return null; }
+  if (!data.subject && !data.className){ toast('과목이나 수업을 입력하세요'); return null; }
+  const dup=S.entries.find(x=>x.id!==editE && x.date===data.date && x.teacherId===data.teacherId && x.className===data.className && (x.time||'')===data.time);
+  if (dup){ toast('같은 날짜에 같은 배정이 이미 있어요'); return null; }
+  let e;
+  if (editE){
+    e=S.entries.find(x=>x.id===editE);
+    const changed=['date','teacherId','subject','className','time'].some(k=>(e[k]||'')!==(data[k]||''));
+    Object.assign(e,data);
+    if (changed && e.sent){ e.sent=false; toast('배정 내용이 바뀌어 미발송으로 돌렸어요'); }
+  } else { e={id:uid(), sent:false, ...data}; S.entries.push(e); }
+  const d=parseYmd(e.date); view=new Date(d.getFullYear(), d.getMonth(), 1);
+  return e;
+}
+$('#eSave').onclick = ()=>{ const e=saveEntry(); if(!e) return; $('#eDlg').close(); render(); toast(entryLine(e)+' 저장 (미발송)'); };
+$('#eSend').onclick = async ()=>{ const e=saveEntry(); if(!e) return; const ok=await sendKakao(e.msg); if(ok){ e.sent=true; e.sentAt=Date.now(); } $('#eDlg').close(); render(); };
+$('#eCancel').onclick = ()=>$('#eDlg').close();
+$('#eDel').onclick = ()=>{ if(!confirm('이 배정을 삭제할까요?')) return; S.entries=S.entries.filter(x=>x.id!==editE); $('#eDlg').close(); render(); };
+
+/* ---------- 강사 등록 / 편집 ---------- */
+$('#regForm').addEventListener('submit', e=>{
+  e.preventDefault();
+  const name=$('#fName').value.trim(), age=$('#fAge').value.trim(), subject=$('#fSubject').value.trim();
+  if(!name||!age||!subject) return;
+  if (S.teachers.some(t=>t.name===name) && !confirm(`'${name}' 강사가 이미 있어요. 그래도 등록할까요?`)) return;
+  const used=S.teachers.map(t=>t.color);
+  S.teachers.push({id:uid(), name, role:'강사', age, subject, detail:'', color:COLORS.find(c=>!used.includes(c))||COLORS[S.teachers.length%COLORS.length]});
+  $('#fName').value=''; $('#fAge').value=''; $('#fSubject').value='';
+  toast(`${name} 강사 등록 완료. 아래 칸에 추가됐어요`); render();
+});
+let editT=null, pickColor=COLORS[0];
+function openTeacher(id){
+  editT=id; const t=tch(id);
+  $('#tName').value=t.name; $('#tRole').value=t.role||''; $('#tAge').value=t.age||''; $('#tSubject').value=t.subject||''; $('#tDetail').value=t.detail||'';
+  pickColor=t.color; drawColors(); $('#tDlg').showModal();
+}
+function drawColors(){ $('#tColors').innerHTML = COLORS.map(c=>`<span style="background:${c}" class="${c===pickColor?'on':''}" data-col="${c}"></span>`).join(''); }
+$('#tColors').addEventListener('click', e=>{ const s=e.target.closest('[data-col]'); if(s){pickColor=s.dataset.col; drawColors();} });
+$('#tCancel').onclick = ()=>$('#tDlg').close();
+$('#tOk').onclick = ()=>{
+  const n=$('#tName').value.trim(); if(!n){$('#tName').focus();return;}
+  Object.assign(tch(editT),{name:n, role:$('#tRole').value.trim(), age:$('#tAge').value.trim(), subject:$('#tSubject').value.trim(), detail:$('#tDetail').value.trim(), color:pickColor});
+  $('#tDlg').close(); render();
+};
+$('#tDel').onclick = ()=>{
+  const t=tch(editT), n=S.entries.filter(e=>e.teacherId===t.id).length;
+  if(!confirm(`${t.name} 강사를 삭제할까요?${n?` 배정 ${n}건도 함께 지워져요.`:''}`)) return;
+  S.teachers=S.teachers.filter(x=>x.id!==t.id); S.entries=S.entries.filter(e=>e.teacherId!==t.id); $('#tDlg').close(); render();
+};
+
+/* ---------- 드래그 & 클릭 ---------- */
+let dragId=null;
+document.addEventListener('dragstart', e=>{ const b=e.target.closest('[data-tid]'); if(!b) return; dragId=b.dataset.tid; e.dataTransfer.setData('text/plain',dragId); e.dataTransfer.effectAllowed='copy'; });
+document.addEventListener('dragend', ()=>{ dragId=null; document.querySelectorAll('.over').forEach(x=>x.classList.remove('over')); });
+document.addEventListener('dragover', e=>{ const d=e.target.closest('.day'); if(!d||!dragId) return; e.preventDefault(); document.querySelectorAll('.over').forEach(x=>x!==d&&x.classList.remove('over')); d.classList.add('over'); });
+document.addEventListener('drop', e=>{ const d=e.target.closest('.day'); if(!d||!dragId) return; e.preventDefault(); d.classList.remove('over'); openEntry({date:d.dataset.date, teacherId:dragId}); dragId=null; });
+document.addEventListener('click', e=>{
+  if (e.target.closest('dialog')) return;
+  const te=e.target.closest('[data-tedit]'); if(te){ e.stopPropagation(); return openTeacher(te.dataset.tedit); }
+  if (e.target.closest('[data-empty]')){ $('#fName').focus(); $('#regSec').scrollIntoView({behavior:'smooth'}); toast('위 강사 등록에서 이름·나이·과목을 입력하세요'); return; }
+  const ent=e.target.closest('.ent'); if(ent){ selected=null; return openEntry({id:ent.dataset.eid}); }
+  const day=e.target.closest('.day');
+  if (day){ const tid=selected; selected=null; if(tid){ renderBoxes(); renderCal(); } openEntry({date:day.dataset.date, teacherId:tid}); return; }
+  const b=e.target.closest('[data-tid]');
+  if (b){ selected = selected===b.dataset.tid ? null : b.dataset.tid; if(selected) toast('배정할 날짜를 누르세요'); renderBoxes(); renderCal(); }
+});
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'&&selected){ selected=null; renderBoxes(); renderCal(); } });
+
+$('#prevM').onclick=()=>{ view=new Date(view.getFullYear(),view.getMonth()-1,1); renderCal(); };
+$('#nextM').onclick=()=>{ view=new Date(view.getFullYear(),view.getMonth()+1,1); renderCal(); };
+$('#todayBtn').onclick=()=>{ const n=new Date(); view=new Date(n.getFullYear(),n.getMonth(),1); renderCal(); };
+
+/* ---------- 설정 / 백업 ---------- */
+$('#btnSettings').onclick = ()=>{ $('#sKey').value=S.settings.kakaoKey||''; $('#sTpl').value=S.settings.tpl||DEFAULT_TPL; $('#sDlg').showModal(); };
+$('#sCancel').onclick = ()=>$('#sDlg').close();
+$('#sOk').onclick = ()=>{ S.settings.kakaoKey=$('#sKey').value.trim(); S.settings.tpl=$('#sTpl').value||DEFAULT_TPL; save(); $('#sDlg').close(); initKakao(); toast('설정 저장'); };
+$('#btnExport').onclick = ()=>{ const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=`강사배정_${ymd(new Date())}.json`; a.click(); };
+$('#btnImport').onclick = ()=>$('#fileIn').click();
+$('#fileIn').onchange = async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  try{ const d=JSON.parse(await f.text()); if(!d.teachers||!d.entries) throw 0; d.settings ||= {kakaoKey:'',tpl:DEFAULT_TPL}; S=d; render(); initKakao(); toast('불러오기 완료'); }
+  catch{ alert('올바른 백업 파일이 아니에요.'); }
+  e.target.value='';
+};
+
+render(); initKakao();
+</script>
+</body>
+</html>
